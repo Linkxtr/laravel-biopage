@@ -1,0 +1,101 @@
+{
+  "name": "linkxtr/laravel-biopage",
+  "description": "Headless branded Link-in-Bio pages with short links, QR codes, retargeting pixels & funnel analytics for Laravel",
+  "license": "MIT",
+  "type": "library",
+  "keywords": [
+    "laravel",
+    "biopage",
+    "link-in-bio",
+    "bio-links",
+    "short-links",
+    "qrcode",
+    "retargeting",
+    "pixels",
+    "analytics"
+  ],
+  "authors": [
+    {
+      "name": "Khaled Sadek",
+      "email": "khaledsadek286@gmail.com",
+      "homepage": "https://github.com/khaled-sadek"
+    }
+  ],
+  "require": {
+    "php": "^8.3",
+    "illuminate/contracts": "^12.0 || ^13.0",
+    "illuminate/database": "^12.0 || ^13.0",
+    "illuminate/http": "^12.0 || ^13.0",
+    "illuminate/routing": "^12.0 || ^13.0",
+    "illuminate/support": "^12.0 || ^13.0",
+    "illuminate/view": "^12.0 || ^13.0",
+    "linkxtr/laravel-links": "^1.0",
+    "linkxtr/laravel-qrcode": "^3.4"
+  },
+  "require-dev": {
+    "ergebnis/composer-normalize": "^2.54",
+    "larastan/larastan": "^3.0",
+    "laravel/pint": "^1.0",
+    "orchestra/testbench": "^10.0 || ^11.0",
+    "pestphp/pest": "^4.0",
+    "pestphp/pest-plugin-laravel": "^4.0",
+    "pestphp/pest-plugin-type-coverage": "^4.0",
+    "phpstan/phpstan": "^2.0",
+    "rector/rector": "^2.0",
+    "shipfastlabs/pun": "^0.4.11"
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "autoload": {
+    "psr-4": {
+      "Linkxtr\\Biopage\\": "src/",
+      "Linkxtr\\Biopage\\Database\\Factories\\": "database/factories/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "allow-plugins": {
+      "ergebnis/composer-normalize": true,
+      "pestphp/pest-plugin": true,
+      "phpstan/extension-installer": true
+    },
+    "sort-packages": true
+  },
+  "extra": {
+    "branch-alias": {
+      "dev-main": "1.x-dev"
+    },
+    "laravel": {
+      "aliases": {
+        "BioPages": "Linkxtr\\Biopage\\Facades\\BioPages"
+      },
+      "providers": [
+        "Linkxtr\\Biopage\\BioPageServiceProvider"
+      ]
+    }
+  },
+  "scripts": {
+    "lint": "pint --parallel",
+    "mutate": [
+      "Composer\\Config::disableProcessTimeout",
+      "pest --parallel --mutate --covered-only --min=100"
+    ],
+    "refactor": "rector",
+    "test": [
+      "@test:refactor",
+      "@test:lint",
+      "@test:types",
+      "@test:type-coverage",
+      "@test:unit"
+    ],
+    "test:lint": "pint --parallel --test",
+    "test:refactor": "rector --dry-run",
+    "test:type-coverage": "php -d memory_limit=512M vendor/bin/pest --type-coverage --compact --min=100",
+    "test:types": "phpstan analyse --ansi --memory-limit=512M",
+    "test:unit": "pest --parallel --colors=always --coverage --min=100 --coverage-clover build/logs/clover.xml"
+  }
+}

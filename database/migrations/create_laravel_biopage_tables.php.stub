@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        /** @var string $campaignsTable */
+        $campaignsTable = config('laravel-links.table_names.link_campaigns', 'link_campaigns');
+        /** @var string $linksTable */
+        $linksTable = config('laravel-links.table_names.links', 'links');
+        /** @var string $pixelsTable */
+        $pixelsTable = config('laravel-links.table_names.link_pixels', 'link_pixels');
+
+        /** @var string $bioPagesTable */
+        $bioPagesTable = config('laravel-biopage.table_names.bio_pages', 'bio_pages');
+        /** @var string $bioBlocksTable */
+        $bioBlocksTable = config('laravel-biopage.table_names.bio_blocks', 'bio_blocks');
+        /** @var string $bioPagePixelTable */
+        $bioPagePixelTable = config('laravel-biopage.table_names.bio_page_pixel', 'bio_page_pixel');
+        /** @var string $bioPageViewsTable */
+        $bioPageViewsTable = config('laravel-biopage.table_names.bio_page_views', 'bio_page_views');
+
+        $driverName = DB::connection()->getDriverName();
+
+        Schema::create($bioPagesTable, function (Blueprint $table) use ($campaignsTable): void {
+            $table->id();
+            $table->uuid('uuid')->unique();
+            $table->string('tenant_id', 64)->nullable()->index();
+            $table->string('owner_type')->nullable();
+            $table->string('owner_id', 64)->nullable();
+            $table->foreignId('campaign_id')->nullable()->constrained($campaignsTable)->nullOnDelete();
+            $table->string('handle', 64)->unique();
+            $table->string('display_name', 150);
+            $table->text('bio')->nullable();
+            $table->text('avatar_url')->nullable();
+            $table->string('seo_title', 160)->nullable();
+            $table->string('seo_description', 320)->nullable();
+            $table->json('theme')->nullable();
+            $table->json('qr_options')->nullable();
+            $table->string('status', 20)->default('published')->index();
+            $table->unsignedBigInteger('views_count')->default(0);
+            $table->unsignedBigInteger('created_by')->nullable()->index();
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->index(['owner_type', 'owner_id'], 'idx_bio_pages_owner');
+        });
+
+        Schema::create($bioBlocksTable, function (Blueprint $table) use ($bioPagesTable, $linksTable): void {
+            $table->id();
+            $table->uuid('uuid')->unique();
+            $table->foreignId('bio_page_id')->constrained($bioPagesTable)->cascadeOnDelete();
+            $table->foreignId('link_id')->nullable()->constrained($linksTable)->nullOnDelete();
+            $table->string('type', 32)->index();
+            $table->string('label', 255)->nullable();
+            $table->text('url')->nullable();
+            $table->json('payload')->nullable();
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->timestamp('starts_at')->nullable();
+            $table->timestamp('ends_at')->nullable();
+            $table->timestamps();
+
+            $table->index(['bio_page_id', 'sort_order'], 'idx_bio_blocks_page_sort');
+        });
+
+        Schema::create($bioPagePixelTable, function (Blueprint $table) use ($bioPagesTable, $pixelsTable): void {
+            $table->id();
+            $table->foreignId('bio_page_id')->constrained($bioPagesTable)->cascadeOnDelete();
+            $table->foreignId('link_pixel_id')->constrained($pixelsTable)->cascadeOnDelete();
+            $table->timestamps();
+
+            $table->unique(['bio_page_id', 'link_pixel_id'], 'uq_bio_page_pixel');
+        });
+
+        Schema::create($bioPageViewsTable, function (Blueprint $table) use ($bioPagesTable, $campaignsTable, $driverName): void {
+            $table->id();
+            $table->foreignId('bio_page_id')->constrained($bioPagesTable)->cascadeOnDelete();
+
+            $campaignFk = $table->foreignId('campaign_id')->nullable()->constrained($campaignsTable);
+            if ($driverName === 'sqlsrv') {
+                $campaignFk->noActionOnDelete();
+            } else {
+                $campaignFk->nullOnDelete();
+            }
+
+            $table->string('tenant_id', 64)->nullable()->index();
+            $table->char('ip_hash', 64);
+            $table->char('country_code', 2)->nullable();
+            $table->string('city', 100)->nullable();
+            $table->string('device_type', 20)->default('other');
+            $table->string('os', 50)->nullable();
+            $table->string('browser', 50)->nullable();
+            $table->string('referrer_domain', 255)->nullable();
+            $table->text('referrer_url')->nullable();
+            $table->boolean('is_robot')->default(false);
+            $table->boolean('is_qr_scan')->default(false);
+            $table->timestamp('created_at')->index();
+
+            $table->index(['bio_page_id', 'created_at'], 'idx_bp_views_page_time');
+            $table->index(['bio_page_id', 'country_code'], 'idx_bp_views_page_country');
+            $table->index(['bio_page_id', 'device_type'], 'idx_bp_views_page_device');
+        });
+    }
+
+    public function down(): void
+    {
+        /** @var string $bioPageViewsTable */
+        $bioPageViewsTable = config('laravel-biopage.table_names.bio_page_views', 'bio_page_views');
+        /** @var string $bioPagePixelTable */
+        $bioPagePixelTable = config('laravel-biopage.table_names.bio_page_pixel', 'bio_page_pixel');
+        /** @var string $bioBlocksTable */
+        $bioBlocksTable = config('laravel-biopage.table_names.bio_blocks', 'bio_blocks');
+        /** @var string $bioPagesTable */
+        $bioPagesTable = config('laravel-biopage.table_names.bio_pages', 'bio_pages');
+
+        Schema::dropIfExists($bioPageViewsTable);
+        Schema::dropIfExists($bioPagePixelTable);
+        Schema::dropIfExists($bioBlocksTable);
+        Schema::dropIfExists($bioPagesTable);
+    }
+};
