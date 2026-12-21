@@ -6,6 +6,7 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/Linkxtr/laravel-biopage/tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/Linkxtr/laravel-biopage/actions/workflows/tests.yml)
 [![Code Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square)](https://github.com/Linkxtr/laravel-biopage)
 [![PHPStan Level Max](https://img.shields.io/badge/PHPStan-level%20max-blue?style=flat-square)](https://github.com/Linkxtr/laravel-biopage)
+[![Plumb score](https://plumbphp.dev/badges/linkxtr/laravel-biopage/composite.svg)](https://plumbphp.dev/packages/linkxtr/laravel-biopage)
 [![License](https://img.shields.io/packagist/l/linkxtr/laravel-biopage.svg?style=flat-square)](https://packagist.org/packages/linkxtr/laravel-biopage)
 
 **`linkxtr/laravel-biopage`** gives your Laravel 12 or 13 application **headless, branded Link-in-Bio pages** backed by **tracked short links, scannable QR codes, retargeting pixels, and cross-database funnel analytics** in under 2 minutes.
