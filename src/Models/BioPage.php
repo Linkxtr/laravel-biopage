@@ -86,8 +86,8 @@ final class BioPage extends Model
     /** @return HasMany<BioBlock, $this> */
     public function blocks(): HasMany
     {
-        /** @var HasMany<BioBlock, $this> $relation */
-        $relation = $this->hasMany(BioBlock::class, 'bio_page_id')->orderBy('sort_order')->orderBy('id');
+        $relation = $this->hasMany(BioBlock::class, 'bio_page_id');
+        $relation->orderBy('sort_order')->orderBy('id');
 
         return $relation;
     }

@@ -1,12 +1,23 @@
-# Ignore AI Agent instructions
-.agents/ export-ignore
+# Ignore AI agent instructions and project specs
+/.agents/ export-ignore
+/CLAUDE.md export-ignore
+/SPEC.md export-ignore
+
+# Ignore repository metadata and documentation
+/.editorconfig export-ignore
+/.gitattributes export-ignore
+/.github/ export-ignore
+/.gitignore export-ignore
+/art/ export-ignore
+/docs/ export-ignore
+/SECURITY.md export-ignore
 
 # Ignore testing and development files for Composer downloads
 /tests/ export-ignore
-/.github/ export-ignore
-/phpunit.xml export-ignore
+/infection* export-ignore
 /pest.yml export-ignore
-/phpstan.neon export-ignore
-/pint.json export-ignore
-/rector.php export-ignore
+/phpstan* export-ignore
+/phpunit* export-ignore
+/pint* export-ignore
 /pun.toml export-ignore
+/rector* export-ignore

@@ -166,7 +166,8 @@ final readonly class BlockPayloadValidator
         $validated = [];
         foreach ($payload as $key => $value) {
             if (! is_string($key) || ! in_array($key, $allowedKeys, true)) {
-                throw new InvalidBlockException('Unsupported payload key: '.$key);
+                $keyLabel = is_string($key) ? $key : get_debug_type($key);
+                throw new InvalidBlockException('Unsupported payload key: '.$keyLabel);
             }
             $validated[$key] = $value;
         }
