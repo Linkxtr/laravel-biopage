@@ -66,9 +66,6 @@
     "sort-packages": true
   },
   "extra": {
-    "branch-alias": {
-      "dev-main": "1.x-dev"
-    },
     "laravel": {
       "aliases": {
         "BioPages": "Linkxtr\\Biopage\\Facades\\BioPages"
